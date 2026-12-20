@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -16,9 +17,8 @@ header{
  border-bottom:1px solid #293650;
  font-size:23px;font-weight:bold;color:#63e6be
 }
-main{padding:35px 15px}
+main{padding:25px 15px}
 h1{font-size:30px}
-h1 span{color:#63e6be}
 p{color:#aab5ce;line-height:1.6}
 .panel{
  max-width:600px;margin:25px auto;
@@ -29,151 +29,118 @@ p{color:#aab5ce;line-height:1.6}
  border:2px dashed #63e6be;
  padding:25px;border-radius:12px
 }
-input,select,button{
+input,button{
  padding:13px;margin:10px 0;
  border-radius:9px;font-size:15px
 }
 input{max-width:100%;background:white;color:#111}
-select{background:#263451;color:white;border:0}
 button{
- background:#63e6be;color:#071b19;
- border:0;font-weight:bold;cursor:pointer
+ background:#63e6be;color:#071522;
+ border:0;font-weight:bold;width:100%
 }
-#status{color:#63e6be;overflow-wrap:anywhere}
 video{
- width:100%;max-height:300px;
- margin-top:15px;border-radius:10px;
- display:none;background:#000
+ width:100%;margin-top:15px;
+ border-radius:10px;display:none;
+ background:#000
 }
-.note{font-size:13px;color:#aab5ce}
-footer{padding:25px;color:#8491a9}
+.info{font-size:14px;color:#aab5ce}
+#status{color:#63e6be;font-weight:bold}
 </style>
 </head>
 <body>
 
-<header>▶ VideoClean AI</header>
+<header>🎬 VideoClean AI</header>
 
 <main>
-<h1>ভিডিও <span>Watermark Remover</span></h1>
-<p>নিজের বা অনুমতিপ্রাপ্ত ভিডিও নির্বাচন করুন।</p>
+<h1>ভিডিও থেকে লোগো সরান</h1>
+<p>আপনার নিজের বা সম্পাদনার অনুমতি থাকা ভিডিও আপলোড করুন।</p>
 
 <div class="panel">
  <div class="upload">
-  <div style="font-size:45px">🎬</div>
-  <h2>ভিডিও নির্বাচন করুন</h2>
-  <p>MP4, MOV অথবা WebM</p>
-  <input type="file" id="video" accept="video/*">
-  <div id="status">এখনো কোনো ভিডিও নির্বাচন করা হয়নি।</div>
+  <h3>ভিডিও নির্বাচন করুন</h3>
+  <p class="info">সর্বোচ্চ সাইজ: ১.৫ GB<br>
+  সর্বোচ্চ দৈর্ঘ্য: ১০ মিনিট</p>
+  <input type="file" id="file" accept="video/*">
  </div>
 
- <video id="preview" controls></video>
+ <video id="preview" controls playsinline></video>
 
- <h3>আউটপুট কোয়ালিটি</h3>
- <select id="quality">
-  <option value="720p">720p</option>
-  <option value="1080p" selected>1080p</option>
-  <option value="4K">4K (পরীক্ষামূলক)</option>
- </select>
+ <p id="details" class="info"></p>
+ <p id="status">ভিডিও নির্বাচন করুন</p>
 
- <br>
- <button id="process" disabled>AI দিয়ে ওয়াটারমার্ক সরান</button>
+ <button id="process" disabled>
+  AI দিয়ে লোগো সরান
+ </button>
 
- <p class="note">
- সর্বোচ্চ ভিডিও দৈর্ঘ্য: ১০ মিনিট<br>
- সর্বোচ্চ ফাইল সাইজ: ১.৫ GB
- </p>
- <p class="note">
- AI প্রসেসিং ইঞ্জিন পরবর্তী ধাপে যুক্ত করা হবে।
+ <p class="info">
+  AI প্রসেসিং ইঞ্জিন এখনো যুক্ত করা হয়নি।
+  পরবর্তী ধাপে এটি যুক্ত করা হবে।
  </p>
 </div>
 </main>
 
-<footer>VideoClean AI © 2026</footer>
-
 <script>
-const input = document.getElementById("video");
-const statusText = document.getElementById("status");
-const preview = document.getElementById("preview");
-const processBtn = document.getElementById("process");
+const fileInput=document.getElementById('file');
+const preview=document.getElementById('preview');
+const status=document.getElementById('status');
+const details=document.getElementById('details');
+const processBtn=document.getElementById('process');
 
-const MAX_SIZE = 1.5 * 1024 * 1024 * 1024;
-const MAX_DURATION = 10 * 60;
-let videoURL = null;
+let videoURL=null;
 
-function resetVideo(){
- processBtn.disabled = true;
- preview.style.display = "none";
- preview.removeAttribute("src");
- preview.load();
+fileInput.addEventListener('change',()=>{
+ const file=fileInput.files[0];
+ processBtn.disabled=true;
+ details.textContent='';
+ preview.style.display='none';
+
  if(videoURL){
   URL.revokeObjectURL(videoURL);
-  videoURL = null;
+  videoURL=null;
  }
-}
 
-input.addEventListener("change", function(){
- resetVideo();
+ if(!file)return;
 
- const file = this.files[0];
- if(!file){
-  statusText.textContent = "ভিডিও নির্বাচন করুন।";
+ if(!file.type.startsWith('video/')){
+  status.textContent='সঠিক ভিডিও ফাইল নির্বাচন করুন।';
   return;
  }
 
- if(!file.type.startsWith("video/")){
-  statusText.textContent = "সঠিক ভিডিও ফাইল নির্বাচন করুন।";
-  this.value = "";
+ if(file.size>1.5*1024*1024*1024){
+  status.textContent='ফাইল ১.৫ GB-এর বেশি।';
+  fileInput.value='';
   return;
  }
 
- if(file.size > MAX_SIZE){
-  statusText.textContent = "ফাইল ১.৫ GB-এর বেশি। ছোট ভিডিও নির্বাচন করুন।";
-  this.value = "";
-  return;
- }
+ videoURL=URL.createObjectURL(file);
+ preview.src=videoURL;
+ preview.style.display='block';
 
- statusText.textContent = "ভিডিও পরীক্ষা করা হচ্ছে...";
-
- videoURL = URL.createObjectURL(file);
- preview.src = videoURL;
- preview.load();
-
- preview.onloadedmetadata = function(){
-  if(!Number.isFinite(preview.duration)){
-   statusText.textContent = "ভিডিওর দৈর্ঘ্য পড়া যাচ্ছে না। অন্য ফাইল চেষ্টা করুন।";
-   input.value = "";
-   resetVideo();
+ preview.onloadedmetadata=()=>{
+  const duration=preview.duration;
+  if(duration>600){
+   status.textContent='ভিডিও ১০ মিনিটের বেশি।';
+   processBtn.disabled=true;
+   fileInput.value='';
+   preview.style.display='none';
    return;
   }
 
-  if(preview.duration > MAX_DURATION){
-   statusText.textContent = "ভিডিও ১০ মিনিটের বেশি। ছোট ভিডিও নির্বাচন করুন।";
-   input.value = "";
-   resetVideo();
-   return;
-  }
+  details.textContent=
+   'ভিডিও: '+file.name+
+   ' | সাইজ: '+(file.size/1024/1024).toFixed(1)+' MB'+
+   ' | দৈর্ঘ্য: '+Math.floor(duration/60)+' মিনিট';
 
-  preview.style.display = "block";
-  statusText.textContent =
-   "ভিডিও গ্রহণ করা হয়েছে: " + file.name +
-   " | " + (file.size / (1024*1024)).toFixed(1) + " MB" +
-   " | " + Math.ceil(preview.duration/60) + " মিনিট";
-
-  processBtn.disabled = false;
- };
-
- preview.onerror = function(){
-  statusText.textContent = "ভিডিওটি খোলা যাচ্ছে না। অন্য ফাইল চেষ্টা করুন।";
-  input.value = "";
-  resetVideo();
+  status.textContent='ভিডিও সফলভাবে নির্বাচন হয়েছে!';
+  processBtn.disabled=false;
  };
 });
 
-processBtn.addEventListener("click", function(){
- alert(
-  "ভিডিও যাচাই সফল হয়েছে! AI ওয়াটারমার্ক রিমুভার চালু করতে পরবর্তী ধাপে প্রসেসিং ইঞ্জিন যুক্ত করতে হবে।"
- );
+processBtn.addEventListener('click',()=>{
+ status.textContent=
+ 'AI প্রসেসিং ইঞ্জিন যুক্ত করার পর এই সুবিধা চালু হবে।';
 });
 </script>
+
 </body>
 </html>
