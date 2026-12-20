@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoClean AI - Video Watermark Remover</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: white;
+    }
+    header {
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #26304a;
+    }
+    .logo { font-size: 23px; font-weight: bold; color: #63e6be; }
+    .hero {
+      text-align: center;
+      padding: 65px 18px 35px;
+    }
+    h1 { font-size: 36px; margin-bottom: 15px; }
+    h1 span { color: #63e6be; }
+    .subtitle { color: #aab5ce; line-height: 1.7; }
+    .upload-box {
+      max-width: 650px;
+      margin: 30px auto;
+      padding: 35px 20px;
+      background: #151e35;
+      border: 2px dashed #4d668d;
+      border-radius: 18px;
+    }
+    .upload-icon { font-size: 48px; }
+    input, select, button {
+      padding: 13px;
+      border-radius: 9px;
+      border: 0;
+      margin: 10px 4px;
+      font-size: 15px;
+    }
+    input { max-width: 100%; background: white; color: #111; }
+    select { background: #263451; color: white; }
+    button {
+      background: #63e6be;
+      color: #071b19;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .settings { margin-top: 20px; }
+    #fileInfo { color: #63e6be; overflow-wrap: anywhere; }
+    .note { color: #aab5ce; font-size: 13px; }
+    footer {
+      text-align: center;
+      padding: 35px 15px;
+      color: #8290aa;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">▶ VideoClean AI</div>
+  <div>ভিডিও ক্লিনার</div>
+</header>
+
+<section class="hero">
+  <h1>ভিডিও থেকে <span>ওয়াটারমার্ক</span> সরান</h1>
+  <p class="subtitle">
+    AI প্রযুক্তির সাহায্যে নিজের বা অনুমতিপ্রাপ্ত ভিডিও পরিষ্কার করার পরিকল্পনা।
+    সহজে ভিডিও আপলোড করুন।
+  </p>
+
+  <div class="upload-box">
+    <div class="upload-icon">🎬</div>
+    <h2>আপনার ভিডিও নির্বাচন করুন</h2>
+    <p class="subtitle">MP4, MOV, WebM ভিডিও</p>
+
+    <input type="file" id="videoFile" accept="video/*">
+
+    <div id="fileInfo"></div>
+
+    <div class="settings">
+      <label for="quality">ভিডিও কোয়ালিটি:</label><br>
+      <select id="quality">
+        <option>720p</option>
+        <option selected>1080p</option>
+        <option>4K</option>
+      </select>
+    </div>
+
+    <br>
+    <button onclick="startDemo()">ওয়াটারমার্ক সরান</button>
+
+    <p class="note">
+      সর্বোচ্চ পরিকল্পিত ফাইল সাইজ: 10 GB
+    </p>
+    <p class="note">
+      শুধু নিজের বা সম্পাদনার অনুমতি আছে এমন ভিডিও ব্যবহার করুন।
+    </p>
+  </div>
+</section>
+
+<footer>
+  © 2026 VideoClean AI. All rights reserved.
+</footer>
+
+<script>
+  const fileInput = document.getElementById("videoFile");
+
+  fileInput.addEventListener("change", function () {
+    const file = this.files[0];
+    const info = document.getElementById("fileInfo");
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      info.textContent = "দয়া করে একটি ভিডিও ফাইল নির্বাচন করুন।";
+      this.value = "";
+      return;
+    }
+
+    info.textContent =
+      "নির্বাচিত: " + file.name +
+      " (" + (file.size / (1024 * 1024)).toFixed(1) + " MB)";
+  });
+
+  function startDemo() {
+    if (!fileInput.files.length) {
+      alert("আগে একটি ভিডিও নির্বাচন করুন।");
+      return;
+    }
+
+    alert(
+      "ভিডিও নির্বাচন সফল হয়েছে! " +
+      "AI প্রসেসিং চালু করতে এখনো সার্ভার ও AI ইঞ্জিন যুক্ত করা বাকি।"
+    );
+  }
+</script>
+
+</body>
+</html>
