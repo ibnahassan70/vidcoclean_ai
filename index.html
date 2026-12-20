@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoClean AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;text-align:center
+}
+header{
+ padding:20px;background:#111b30;
+ border-bottom:1px solid #293650;
+ font-size:23px;font-weight:bold;color:#63e6be
+}
+main{padding:35px 15px}
+h1{font-size:30px}
+h1 span{color:#63e6be}
+p{color:#aab5ce;line-height:1.6}
+.panel{
+ max-width:600px;margin:25px auto;
+ background:#17233b;padding:25px;
+ border-radius:18px;border:1px solid #344663
+}
+.upload{
+ border:2px dashed #63e6be;
+ padding:25px;border-radius:12px
+}
+input,select,button{
+ padding:13px;margin:10px 0;
+ border-radius:9px;font-size:15px
+}
+input{max-width:100%;background:white;color:#111}
+select{background:#263451;color:white;border:0}
+button{
+ background:#63e6be;color:#071b19;
+ border:0;font-weight:bold;cursor:pointer
+}
+#status{color:#63e6be;overflow-wrap:anywhere}
+video{
+ width:100%;max-height:300px;
+ margin-top:15px;border-radius:10px;
+ display:none;background:#000
+}
+.note{font-size:13px;color:#aab5ce}
+footer{padding:25px;color:#8491a9}
+</style>
+</head>
+<body>
+
+<header>▶ VideoClean AI</header>
+
+<main>
+<h1>ভিডিও <span>Watermark Remover</span></h1>
+<p>নিজের বা অনুমতিপ্রাপ্ত ভিডিও নির্বাচন করুন।</p>
+
+<div class="panel">
+ <div class="upload">
+  <div style="font-size:45px">🎬</div>
+  <h2>ভিডিও নির্বাচন করুন</h2>
+  <p>MP4, MOV অথবা WebM</p>
+  <input type="file" id="video" accept="video/*">
+  <div id="status">এখনো কোনো ভিডিও নির্বাচন করা হয়নি।</div>
+ </div>
+
+ <video id="preview" controls></video>
+
+ <h3>আউটপুট কোয়ালিটি</h3>
+ <select id="quality">
+  <option value="720p">720p</option>
+  <option value="1080p" selected>1080p</option>
+  <option value="4K">4K (পরীক্ষামূলক)</option>
+ </select>
+
+ <br>
+ <button id="process" disabled>AI দিয়ে ওয়াটারমার্ক সরান</button>
+
+ <p class="note">
+ সর্বোচ্চ ভিডিও দৈর্ঘ্য: ১০ মিনিট<br>
+ সর্বোচ্চ ফাইল সাইজ: ১.৫ GB
+ </p>
+ <p class="note">
+ AI প্রসেসিং ইঞ্জিন পরবর্তী ধাপে যুক্ত করা হবে।
+ </p>
+</div>
+</main>
+
+<footer>VideoClean AI © 2026</footer>
+
+<script>
+const input = document.getElementById("video");
+const statusText = document.getElementById("status");
+const preview = document.getElementById("preview");
+const processBtn = document.getElementById("process");
+
+const MAX_SIZE = 1.5 * 1024 * 1024 * 1024;
+const MAX_DURATION = 10 * 60;
+let videoURL = null;
+
+function resetVideo(){
+ processBtn.disabled = true;
+ preview.style.display = "none";
+ preview.removeAttribute("src");
+ preview.load();
+ if(videoURL){
+  URL.revokeObjectURL(videoURL);
+  videoURL = null;
+ }
+}
+
+input.addEventListener("change", function(){
+ resetVideo();
+
+ const file = this.files[0];
+ if(!file){
+  statusText.textContent = "ভিডিও নির্বাচন করুন।";
+  return;
+ }
+
+ if(!file.type.startsWith("video/")){
+  statusText.textContent = "সঠিক ভিডিও ফাইল নির্বাচন করুন।";
+  this.value = "";
+  return;
+ }
+
+ if(file.size > MAX_SIZE){
+  statusText.textContent = "ফাইল ১.৫ GB-এর বেশি। ছোট ভিডিও নির্বাচন করুন।";
+  this.value = "";
+  return;
+ }
+
+ statusText.textContent = "ভিডিও পরীক্ষা করা হচ্ছে...";
+
+ videoURL = URL.createObjectURL(file);
+ preview.src = videoURL;
+ preview.load();
+
+ preview.onloadedmetadata = function(){
+  if(!Number.isFinite(preview.duration)){
+   statusText.textContent = "ভিডিওর দৈর্ঘ্য পড়া যাচ্ছে না। অন্য ফাইল চেষ্টা করুন।";
+   input.value = "";
+   resetVideo();
+   return;
+  }
+
+  if(preview.duration > MAX_DURATION){
+   statusText.textContent = "ভিডিও ১০ মিনিটের বেশি। ছোট ভিডিও নির্বাচন করুন।";
+   input.value = "";
+   resetVideo();
+   return;
+  }
+
+  preview.style.display = "block";
+  statusText.textContent =
+   "ভিডিও গ্রহণ করা হয়েছে: " + file.name +
+   " | " + (file.size / (1024*1024)).toFixed(1) + " MB" +
+   " | " + Math.ceil(preview.duration/60) + " মিনিট";
+
+  processBtn.disabled = false;
+ };
+
+ preview.onerror = function(){
+  statusText.textContent = "ভিডিওটি খোলা যাচ্ছে না। অন্য ফাইল চেষ্টা করুন।";
+  input.value = "";
+  resetVideo();
+ };
+});
+
+processBtn.addEventListener("click", function(){
+ alert(
+  "ভিডিও যাচাই সফল হয়েছে! AI ওয়াটারমার্ক রিমুভার চালু করতে পরবর্তী ধাপে প্রসেসিং ইঞ্জিন যুক্ত করতে হবে।"
+ );
+});
+</script>
+</body>
+</html>
